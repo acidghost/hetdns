@@ -39,8 +39,9 @@ func (d Duration) MarshalJSON() ([]byte, error) { return json.Marshal(d.String()
 
 // Config is the immutable service configuration.
 type Config struct {
-	Sources map[string]Source `json:"sources"`
-	Records map[string]Record `json:"records"`
+	Sources       map[string]Source `json:"sources"`
+	Records       map[string]Record `json:"records"`
+	LSRulesSource string            `json:"lsrules_source,omitempty"`
 }
 
 // Source describes an HTTP or external-command address source.
@@ -132,6 +133,11 @@ func (c *Config) Validate() error {
 		}
 		if err := validateSource(source); err != nil {
 			return fmt.Errorf("sources.%s: %w", id, err)
+		}
+	}
+	if c.LSRulesSource != "" {
+		if _, ok := c.Sources[c.LSRulesSource]; !ok {
+			return fmt.Errorf("lsrules_source: source %q does not exist", c.LSRulesSource)
 		}
 	}
 	for id, record := range c.Records {

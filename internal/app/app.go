@@ -60,7 +60,7 @@ func Run(ctx context.Context, options Options) error {
 		options.Logger,
 	)
 	scheduled := scheduler.New(options.Interval, reconciler, store)
-	server, err := web.New(options.Listen, store, options.Logger)
+	server, err := web.New(options.Listen, store, options.Logger, options.Config.LSRulesSource)
 	if err != nil {
 		return fmt.Errorf("initialize web server: %w", err)
 	}

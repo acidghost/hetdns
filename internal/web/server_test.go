@@ -45,7 +45,7 @@ func TestReadOnlyRoutesAndReadiness(t *testing.T) {
 		2,
 	)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	server, err := New(":0", store, logger)
+	server, err := New(":0", store, logger, cfg.LSRulesSource)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,6 +75,11 @@ func TestReadOnlyRoutesAndReadiness(t *testing.T) {
 	if response.Code != http.StatusMethodNotAllowed ||
 		response.Header().Get("Allow") != http.MethodGet {
 		t.Fatalf("POST status %d", response.Code)
+	}
+
+	response = serve(http.MethodGet, "/hetdns.lsrules")
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("disabled Little Snitch rules status %d", response.Code)
 	}
 
 	response = serve(http.MethodGet, "/")
