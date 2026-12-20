@@ -62,6 +62,16 @@ helm-conform:
         --set 'ingress.tls[0].secretName=hetdns-tls' \
         --set 'ingress.tls[0].hosts[0]=hetdns.example.com' \
         | kubeconform -summary
+    route="$(helm template {{program}} deploy/charts/{{program}} \
+        --show-only templates/httproute.yaml \
+        --set httpRoute.enabled=true \
+        --set 'httpRoute.parentRefs[0].name=public' \
+        --set 'httpRoute.parentRefs[0].namespace=gateway-system' \
+        --set 'httpRoute.parentRefs[0].sectionName=https' \
+        --set 'httpRoute.hostnames[0]=hetdns.example.com' \
+        --set 'httpRoute.matches[0].path.type=Exact' \
+        --set 'httpRoute.matches[0].path.value=/hetdns.lsrules')" && \
+        printf '%s\n' "$route" | kubeconform -strict -summary -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{"{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}"}}.json'
 
 helm-package version='0.0.0': build-dir
     release_version='{{version}}'; release_version="${release_version#version=}"; \

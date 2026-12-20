@@ -17,6 +17,6 @@ Open the status UI locally:
   kubectl -n {{ .Release.Namespace }} port-forward service/{{ include "hetdns.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
 
 Then visit http://localhost:{{ .Values.service.port }}/. The UI contains operational data;
-protect any ingress with authentication and TLS.
+protect any external route to the UI with authentication and TLS.
 
 WARNING: only one replica is supported; do not scale this Deployment above one.
