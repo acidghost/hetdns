@@ -170,6 +170,7 @@ Important values:
 | `runtime.*` | application defaults | Interval, listener, logging, and history settings |
 | `extraEnv` | `[]` | Additional environment, including OpenTelemetry variables |
 | `ingress.enabled` | `false` | Create an Ingress for the status UI |
+| `httpRoute.enabled` | `false` | Attach the service to an existing Gateway API Gateway |
 
 To upgrade, select another exact chart version. Its `appVersion` selects the matching image,
 which causes a normal Deployment rollout without a manual restart:
@@ -182,8 +183,8 @@ helm upgrade hetdns oci://ghcr.io/acidghost/charts/hetdns \
 ```
 
 `hetdns` is a singleton; the chart rejects `replicaCount` greater than one. The status UI
-contains operational hostnames and addresses. Protect any exposed Ingress with authentication
-and TLS.
+contains operational hostnames and addresses. Protect external access to the UI with
+authentication and TLS.
 
 A secure singleton Kustomize base remains available in
 [`deploy/kubernetes`](deploy/kubernetes):
@@ -193,6 +194,34 @@ A secure singleton Kustomize base remains available in
 kubectl apply -k deploy/kubernetes
 kubectl port-forward service/hetdns 8080:8080
 ```
+
+### Route traffic with Gateway API
+
+Enable `httpRoute` in your Helm values and set `parentRefs` to an existing Gateway
+listener. The cluster must already have the Gateway API CRDs and a Gateway controller.
+If the Gateway lives in another namespace, its listener must allow routes from the
+chart's namespace.
+
+For example, to publish just the Little Snitch subscription, enable `lsrules_source`
+in the application config and use these Helm values:
+
+```yaml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: public
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - hetdns.example.com
+  matches:
+    - path:
+        type: Exact
+        value: /hetdns.lsrules
+```
+
+Omit `matches` to route all paths, including the status UI and JSON API. Configure TLS
+on the Gateway listener and protect any exposed status endpoints with authentication.
 
 ### Develop and validate the chart
 
@@ -206,7 +235,8 @@ just helm-package version=0.1.0
 helm show chart build/hetdns-0.1.0.tgz
 ```
 
-The conform recipe checks both the default render and ingress/external-ConfigMap options.
+The conform recipe checks the default render, ingress/external-ConfigMap options, and
+the HTTPRoute.
 
 ## Releases and supply-chain verification
 

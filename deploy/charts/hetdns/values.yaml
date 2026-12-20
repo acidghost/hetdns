@@ -74,6 +74,20 @@ ingress:
   #    hosts:
   #      - hetdns.example.com
 
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs: []
+  #  - name: public
+  #    namespace: gateway-system
+  #    sectionName: https
+  hostnames: []
+  #  - hetdns.example.com
+  matches: [] # Empty matches route all paths.
+  #  - path:
+  #      type: Exact
+  #      value: /hetdns.lsrules
+
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
