@@ -105,12 +105,24 @@ uses bounded jitter and per-record backoff.
 
 - `/` — server-rendered status UI
 - `/api/v1/status` — JSON status snapshot
+- `/hetdns.lsrules` — optional Little Snitch rule group
 - `/healthz` — process liveness
 - `/readyz` — initialization and scheduler readiness
 
 Every endpoint is GET-only. There is no update action and no Prometheus endpoint. The UI
 contains operational hostnames and addresses: keep it on a trusted network or put
 authentication and TLS in an ingress/service mesh.
+
+### Little Snitch subscription
+
+Set `"lsrules_source": "wan-v4"` at the top level of the JSON config, using the ID of
+whichever address source tracks your public IP. Subscribe to `https://<hetdns-host>/hetdns.lsrules`
+in Little Snitch. The group currently allows outbound UDP on any port to that one IP, only
+for the signed Rex Server process. It does not replace the Rex relay rules.
+
+The endpoint uses the address already discovered by the scheduler. It returns `503` until
+that source has a public address and while its latest lookup is failing. If `lsrules_source`
+is omitted, the endpoint is disabled.
 
 ## OpenTelemetry
 

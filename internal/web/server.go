@@ -1,4 +1,4 @@
-// Package web exposes the read-only status UI and health endpoints.
+// Package web exposes the read-only HTTP endpoints.
 package web
 
 import (
@@ -42,7 +42,7 @@ type Server struct {
 }
 
 // New creates the server. Call Serve only after binding the listener.
-func New(address string, store *status.Store, logger *slog.Logger) (*Server, error) {
+func New(address string, store *status.Store, logger *slog.Logger, lsrulesSource string) (*Server, error) {
 	page, err := template.New("index.html").Funcs(template.FuncMap{
 		"clock": func(value time.Time) string {
 			if value.IsZero() {
@@ -71,6 +71,11 @@ func New(address string, store *status.Store, logger *slog.Logger) (*Server, err
 	mux.HandleFunc("/api/v1/status", server.apiStatus)
 	mux.HandleFunc("/healthz", server.health)
 	mux.HandleFunc("/readyz", server.ready)
+	if lsrulesSource != "" {
+		mux.HandleFunc("/hetdns.lsrules", func(response http.ResponseWriter, _ *http.Request) {
+			server.lsRules(response, lsrulesSource)
+		})
+	}
 
 	assets, err := fs.Sub(uiFiles, "ui")
 	if err != nil {

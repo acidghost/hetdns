@@ -1,4 +1,5 @@
 {
+  "lsrules_source": "wan-v4",
   "sources": {
     "wan-v4": {
       "type": "http",

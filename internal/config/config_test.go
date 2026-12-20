@@ -71,10 +71,11 @@ func TestParseStrictFailures(t *testing.T) {
 		1,
 	)
 	tests := map[string]string{
-		"duplicate":           `{"sources":{},"sources":{},"records":{}}`,
-		"unknown":             unknownField,
-		"family mismatch":     familyMismatch,
-		"relative executable": relativeExecutableConfiguration,
+		"duplicate":              `{"sources":{},"sources":{},"records":{}}`,
+		"unknown":                unknownField,
+		"family mismatch":        familyMismatch,
+		"relative executable":    relativeExecutableConfiguration,
+		"unknown lsrules source": `{"lsrules_source": "missing",` + validConfiguration[1:],
 	}
 
 	for name, input := range tests {

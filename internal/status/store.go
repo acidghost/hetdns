@@ -183,6 +183,14 @@ func (s *Store) SourceResult(id, address string, duration time.Duration, err err
 	}
 }
 
+// Source returns the latest status of a configured address source.
+func (s *Store) Source(id string) (Source, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	value, ok := s.sources[id]
+	return value, ok
+}
+
 func (s *Store) RecordChecking(id, desired string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
